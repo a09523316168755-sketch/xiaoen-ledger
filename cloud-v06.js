@@ -124,6 +124,8 @@ async function refreshCompanySnapshot() {
       return;
     }
     const rec=res.data[0];
+    window.ledgerCompanySnapshot=rec;
+    window.ledgerRefreshCompanyAccount?.();
     const money=n=>'NT$'+Number(n||0).toLocaleString('zh-TW');
     const date=new Date(rec.synced_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
     const pairs=[
@@ -149,6 +151,8 @@ $('companySyncRefresh')?.addEventListener('click',()=>void refreshCompanySnapsho
 
 async function connectUser(sessionUser){
   user=sessionUser;enabled=false;pending=false;conflict=false;busy=false;
+  window.ledgerCompanySnapshot=null;
+  window.ledgerRefreshCompanyAccount?.();
   ready(!user);
   showAuth(user);
   void refreshCompanySnapshot();
