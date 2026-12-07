@@ -150,13 +150,19 @@ function calculate(ledger,opts={}){
  const budget=Number(settings.monthlyBudget)>0?proratedBudget(p,Number(settings.monthlyBudget)):null;
  const essentials=Number(settings.monthlyEssentials)>0?Number(settings.monthlyEssentials):null;
  const emergency=Number.isFinite(Number(settings.emergencyFund))&&String(settings.emergencyFund??'').trim()!==''&&Number(settings.emergencyFund)>=0?Number(settings.emergencyFund):null;
- const liquidAccounts=(ledger?.accounts||[]).filter(a=>a.kind!=='credit');
+ const liquidAccounts=(ledger?.accounts||[]).filter(a=>a.kind!=='credit'&&a.id!=='xmw3tg27r4vlk83of');
  const reliableBalances=liquidAccounts.length>0&&liquidAccounts.every(a=>Number.isSafeInteger(Number(a.opening)));
- const liquidBalance=reliableBalances?liquidAccounts.reduce((acc,a)=>acc+Number(a.opening)+events.filter(e=>e.date<=asOf&&e.settledDate<=asOf).reduce((d,e)=>{
-   const r=e.row,amt=e.amount;
-   if(e.kind==='transfer')return d+(r.accountId===a.id?-amt:0)+(r.toAccountId===a.id?amt:0);
-   return d+(r.accountId===a.id?(r.type==='expense'?-amt:amt):0);
- },0),0):null;
+ const anchor=ledger?.latestReconciliation;
+ const liquidBalance=reliableBalances?liquidAccounts.reduce((acc,a)=>{
+   const anchored=a.id===anchor?.personalAccount&&/^20\d\d-\d\d-\d\d$/.test(String(anchor.date||''))&&Number.isSafeInteger(Number(anchor.actualTotal));
+   const cutoff=anchored?anchor.date:null;
+   const opening=anchored?Number(anchor.actualTotal):Number(a.opening);
+   return acc+opening+events.filter(e=>e.date<=asOf&&e.settledDate<=asOf&&(!cutoff||e.date>cutoff)).reduce((d,e)=>{
+     const r=e.row,amt=e.amount;
+     if(e.kind==='transfer')return d+(r.accountId===a.id?-amt:0)+(r.toAccountId===a.id?amt:0);
+     return d+(r.accountId===a.id?(r.type==='expense'?-amt:amt):0);
+   },0);
+ },0):null;
  return {period:p,stats:s,previous:prev,change:{income:compareMoney(s.income,prev.income),expense:compareMoney(s.expense,prev.expense),net:compareMoney(s.net,prev.net)},
    count:s.financial.length,incomeSources,categories,subcategories,categoryChange,monthlyIncome:incomeMonthly,bonusDifference:bonusDiff,bonusSeries,
    fixedIncome,uncertainIncome,incomeMonthlyAverage:coveredMonths>0?s.income/coveredMonths:null,incomeMonthCount:coveredMonths,
