@@ -159,8 +159,15 @@ footer{font-size:11px;color:#697287;text-align:center;margin-top:24px}
 #entryView #cancelEdit{min-width:70px}
 .on-entry .floating-entry{display:none}
 @media(max-width:540px){.nav{grid-template-columns:repeat(4,minmax(0,1fr))}#entryView .quick{grid-template-columns:repeat(4,minmax(0,1fr))}#entryView .quick button{min-height:58px;font-size:11px}#entryView .amount-only input{height:76px;font-size:38px}}
+/* V0.8.1 — minimal balance snapshot above quick entry */
+.home-balance-strip{max-width:760px;margin:0 auto 11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0}
+.home-balance-box{min-width:0;padding:15px 13px 13px;border-radius:15px;background:rgba(105,99,142,.12);border:1px solid rgba(174,164,211,.18);display:flex;flex-direction:column;gap:5px}
+.home-balance-box small{font-size:12px;color:#b8c2d0}
+.home-balance-box b{font-size:clamp(20px,5vw,27px);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:#f3f4fa;white-space:nowrap}
+.home-balance-footnote{grid-column:1/-1;margin:0 0 0 2px;font-size:10px;color:#8994aa}
+@media(max-width:540px){.home-balance-box{padding:12px 9px}.home-balance-box small{font-size:11px}.home-balance-box b{font-size:clamp(18px,5.15vw,25px)}}
 </style></head><body class="data-loading on-entry"><main>
-<header><div><small>PERSONAL FINANCE · V0.8.0</small><h1>Xiaoen Ledger</h1></div><div class="header-actions"><button type="button" id="settingsShortcut" class="alt sm" aria-label="開啟設定">設定</button><button type="button" id="cloudToggle" class="alt cloud-toggle" aria-expanded="false" aria-controls="cloudPanel"><span aria-hidden="true">☁</span> <span id="cloudBadge">未登入</span></button></div></header>
+<header><div><small>PERSONAL FINANCE · V0.8.1</small><h1>Xiaoen Ledger</h1></div><div class="header-actions"><button type="button" id="settingsShortcut" class="alt sm" aria-label="開啟設定">設定</button><button type="button" id="cloudToggle" class="alt cloud-toggle" aria-expanded="false" aria-controls="cloudPanel"><span aria-hidden="true">☁</span> <span id="cloudBadge">未登入</span></button></div></header>
 <div id="ledgerStatusBar" class="ledger-status" data-mode="loading" role="status" aria-live="polite">正在確認帳本來源與同步狀態…</div><nav class="nav" aria-label="主選單"><button class="active" data-view="entryView">記帳</button><button data-view="history">明細</button><button data-view="analysis">分析</button><button data-view="accounts">資產</button></nav>
 <div id="cloudView" class="view hidden"><section id="cloudPanel" class="panel cloud-panel hidden"><div class="summary"><h2>私人雲端同步</h2><button type="button" class="alt sm" id="cloudClose">收起 ×</button></div><p id="cloudStatus" class="cloud-panel-status" role="status" aria-live="polite">正在初始化…</p><div class="cloud-login" id="cloudAuthForm"><label>電子郵件<input type="email" id="cloudEmail" autocomplete="email" placeholder="Email"></label><label>密碼<input type="password" id="cloudPassword" autocomplete="current-password" placeholder="至少 8 字元"></label><button id="cloudSignIn" type="button">登入</button><button id="cloudSignUp" type="button" class="alt">註冊</button><button id="cloudResend" type="button" class="alt">重寄驗證信</button><button id="cloudForgot" type="button" class="alt">忘記密碼？</button></div><div id="cloudRecoveryPanel" class="cloud-recovery hidden">
   <h2>設定新密碼</h2>
@@ -176,7 +183,11 @@ footer{font-size:11px;color:#697287;text-align:center;margin-top:24px}
 <div id="unassignedNotice" class="unassigned-notice hidden" role="status"></div><div class="home-action-row"><button type="button" id="homeNewEntry" class="primary-action">＋ 新增一筆記帳</button><button type="button" id="analysisOpen" class="alt sm">查看收支分析</button></div>
 <section class="panel"><div class="summary"><h2>最近交易</h2><button type="button" id="allHistory" class="alt sm">查看全部</button></div><div id="recent"></div></section>
 </div>
-<div id="entryView" class="view"><section class="panel" id="entryPanel"><h2 id="formTitle">新增交易</h2><div class="tabs"><button type="button" class="selected" data-type="expense">支出</button><button type="button" data-type="income">收入</button><button type="button" data-type="transfer">轉帳</button></div>
+<div id="entryView" class="view"><section class="home-balance-strip" aria-label="個人資金速覽">
+  <div class="home-balance-box"><small>我有多少錢</small><b id="homeTotal" aria-live="polite">讀取中…</b></div>
+  <div class="home-balance-box"><small>還可以花多少</small><b id="homeSpendable" aria-live="polite">讀取中…</b></div>
+  <p class="home-balance-footnote">依記帳推算 · 預留不花的錢可在「資產」設定</p>
+</section><section class="panel" id="entryPanel"><h2 id="formTitle">新增交易</h2><div class="tabs"><button type="button" class="selected" data-type="expense">支出</button><button type="button" data-type="income">收入</button><button type="button" data-type="transfer">轉帳</button></div>
 <div class="summary quick-heading"><h3>常用分類</h3><button type="button" class="alt sm" id="quickManage">管理快捷</button></div><div class="quick" id="quickButtons"></div>
 <form id="entry"><input type="hidden" id="editId">
 <div class="amount-only"><label>金額（NT$）<input id="amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="0" autocomplete="off"></label></div><details id="entryExtra" class="entry-extra"><summary>更多選項 · 日期、分類、帳戶與備註</summary><div class="fields2"><label>日期與時間<input id="when" type="datetime-local" required></label></div>
@@ -206,7 +217,11 @@ footer{font-size:11px;color:#697287;text-align:center;margin-top:24px}
 <button type="button" data-amodule="projects" role="tab" aria-selected="false">專項成本</button>
 <button type="button" data-amodule="health" role="tab" aria-selected="false">財務健康</button>
 </div><div id="analRoot" aria-live="polite"></div><section id="analDetail" class="anal-detail hidden" aria-label="交易分析明細"></section>
-</section></div><div id="accounts" class="view hidden"><section class="panel" id="personalBalancePanel"><small>目前個人資金帳面總額 · 不含國泰腎虧</small><h2 id="personalBalanceTotal" style="margin:6px 0 4px;font-size:29px;font-variant-numeric:tabular-nums">讀取中…</h2><p class="hint">包含以前月份結轉的錢；不同於「本月收支淨額」。依記帳資料計算，並非銀行即時餘額。</p></section><section class="panel" id="companySyncPanel"><h2>國泰｜腎虧 V.3 自動同步</h2><p class="hint">獨立公司資金快照，不計入個人可支配餘額或個人收入。此數字來自試算表，非銀行即時餘額。</p><div id="companySyncDetails" aria-live="polite" class="hint">請先登入雲端以查看公司同步資料。</div><button type="button" class="alt" id="companySyncRefresh">重新讀取最新快照</button><p class="hint">手動更新來源：請在 Google Apps Script 執行 syncCompanyNow，然後按此重新讀取。</p></section><section class="panel"><h2>帳戶與餘額</h2><p class="hint">先設定期初餘額；期初餘額不是收入。信用卡的餘額表示「目前應付金額」，不會被當成可動用資金。</p><div id="accountCards"></div></section>
+</section></div><div id="accounts" class="view hidden"><section class="panel" id="personalBalancePanel"><small>目前個人資金帳面總額 · 不含國泰腎虧</small><h2 id="personalBalanceTotal" style="margin:6px 0 4px;font-size:29px;font-variant-numeric:tabular-nums">讀取中…</h2><p class="hint">包含以前月份結轉的錢；不同於「本月收支淨額」。依記帳資料計算，並非銀行即時餘額。</p></section><section class="panel" id="spendReservePanel">
+<h2>可花金額設定</h2>
+<p class="hint">「還可以花」＝目前個人帳面餘額－你自己設定要留著不花的錢。不設定時兩個數字相同；這不會新增任何收入或支出。</p>
+<form id="spendReserveForm" class="row wrap"><label style="flex:1">預留不花（NT$）<input id="spendReserveInput" type="number" step="1" min="0" inputmode="numeric" value="0" required></label><button type="submit">儲存設定</button></form>
+</section><section class="panel" id="companySyncPanel"><h2>國泰｜腎虧 V.3 自動同步</h2><p class="hint">獨立公司資金快照，不計入個人可支配餘額或個人收入。此數字來自試算表，非銀行即時餘額。</p><div id="companySyncDetails" aria-live="polite" class="hint">請先登入雲端以查看公司同步資料。</div><button type="button" class="alt" id="companySyncRefresh">重新讀取最新快照</button><p class="hint">手動更新來源：請在 Google Apps Script 執行 syncCompanyNow，然後按此重新讀取。</p></section><section class="panel"><h2>帳戶與餘額</h2><p class="hint">先設定期初餘額；期初餘額不是收入。信用卡的餘額表示「目前應付金額」，不會被當成可動用資金。</p><div id="accountCards"></div></section>
 <section class="panel"><h2>新增帳戶</h2><form id="accountForm" class="account-form"><label>帳戶名稱<input id="accountName" required maxlength="30" placeholder="例如：現金、某銀行、信用卡"></label><label>類型<select id="accountKind"><option value="asset">現金／銀行／電子支付</option><option value="credit">信用卡（應付負債）</option></select></label><label>期初金額（NT$）<input id="opening" type="number" step="1" value="0" required></label><button type="submit">新增帳戶</button></form></section></div>
 <div id="settings" class="view hidden">
 <section class="panel"><h2>主分類與子分類</h2><p class="hint">分類修改會同步更新相關交易，不會刪除歷史資料。停用的分類保留過去紀錄。</p><div class="row wrap"><select id="manageType"><option value="expense">支出</option><option value="income">收入</option></select><input id="newGroup" placeholder="新主分類"><button class="alt" type="button" id="addGroup">新增主分類</button></div><div id="categoryManager"></div></section>
@@ -227,7 +242,7 @@ const KEY='xiaoen-ledger-v5',PREV='xiaoen-ledger-v3',EARLY='xiaoen-ledger-v1';
 const presets={expense:[['餐飲',['早餐','午餐','晚餐','正餐','宵夜','飲料','咖啡','聚餐','其他']],['交通與汽車',['油錢','ETC','停車','保養','維修','保險','稅金','輪胎','洗車','其他']],['寵物',['飼料','罐頭','貓砂','保健','醫療','用品','清潔','零食','其他']],['購物',['服飾','電子產品','生活用品','其他']],['娛樂',['遊戲','活動','其他']],['訂閱',['串流','軟體','其他']],['醫療保健',['看診','藥品','其他']],['居家',['水電','網路','電信費','家具','其他']],['人情往來',['禮物','紅包','其他']],['其他',['雜項','待分類']]],income:[['工作收入',['固定薪資','業績獎金','加班費','兼職']],['投資收益',['配息','利息']],['其他收入',['副業收入','退款以外收益','其他']]]};
 function treeDefaults(){const out={expense:[],income:[]};for(const type of ['expense','income'])out[type]=presets[type].map(([name,subs])=>({id:uid(),name,active:true,subs:subs.map(s=>({id:uid(),name:s,active:true}))}));return out}
 const defaultQuick=[['晚餐','🍽','餐飲','晚餐'],['飲料','☕','餐飲','飲料'],['ETC','⇢','交通與汽車','ETC'],['油錢','⛽','交通與汽車','油錢'],['宵夜','☾','餐飲','宵夜'],['停車','P','交通與汽車','停車'],['貓咪','♧','寵物','用品'],['電信費','◫','居家','電信費'],['購物','◇','購物','其他']];
-function blank(){return {version:5,rows:[],accounts:[],categoryTree:treeDefaults(),quick:defaultQuick.map(([name,icon,group,sub])=>({id:uid(),name,icon,group,sub,amount:null})),audit:[],analyticsSettings:{monthlyBudget:null,monthlyEssentials:null,emergencyFund:null}}}
+function blank(){return {version:5,rows:[],accounts:[],categoryTree:treeDefaults(),quick:defaultQuick.map(([name,icon,group,sub])=>({id:uid(),name,icon,group,sub,amount:null})),audit:[],analyticsSettings:{monthlyBudget:null,monthlyEssentials:null,emergencyFund:null,spendReserve:0}}}
 function guessGroup(type,value){const t=presets[type]||[];const text=String(value||'');const aliases={'餐飲':'餐飲','飲料':'餐飲','交通':'交通與汽車','通行費':'交通與汽車','油錢':'交通與汽車','養貓':'寵物','汽車保養':'交通與汽車','購物':'購物','娛樂':'娛樂','醫療':'醫療保健','薪水':'工作收入','業績獎金':'工作收入','年終':'工作收入','副業收入':'其他收入'};
 if(aliases[text])return aliases[text];const found=t.find(([g,subs])=>g===text||subs.includes(text));return found?found[0]:(type==='income'?'其他收入':'其他')}
 function guessSub(type,value){const text=String(value||'');const a={'餐飲':'正餐','交通':'其他','通行費':'ETC','養貓':'用品','汽車保養':'保養','薪水':'固定薪資','年終':'其他','副業收入':'副業收入','醫療':'看診'};return a[text]||text||'其他'}
@@ -239,7 +254,7 @@ if(telecomGroup&&!telecomGroup.subs.some(sub=>sub.name==='電信費'))telecomGro
 if(Array.isArray(raw.accounts))v.accounts=raw.accounts;
 if(raw.latestReconciliation&&typeof raw.latestReconciliation==='object')v.latestReconciliation=raw.latestReconciliation;
 if(Array.isArray(raw.audit))v.audit=raw.audit;
-if(raw.analyticsSettings&&typeof raw.analyticsSettings==='object'){for(const key of ['monthlyBudget','monthlyEssentials','emergencyFund']){const val=raw.analyticsSettings[key];v.analyticsSettings[key]=val===null||val===undefined?null:Number.isSafeInteger(Number(val))&&Number(val)>=0?Number(val):null}}
+if(raw.analyticsSettings&&typeof raw.analyticsSettings==='object'){for(const key of ['monthlyBudget','monthlyEssentials','emergencyFund','spendReserve']){const val=raw.analyticsSettings[key];v.analyticsSettings[key]=val===null||val===undefined?null:Number.isSafeInteger(Number(val))&&Number(val)>=0?Number(val):null}}
 if(Array.isArray(raw.quick)&&raw.quick.length)v.quick=raw.quick.map(q=>({id:String(q.id||uid()),name:String(q.name||'快捷'),icon:q.icon||q.emoji||'·',group:q.group||guessGroup('expense',q.category),sub:q.sub||guessSub('expense',q.category),amount:Number.isSafeInteger(q.amount)&&q.amount>0?q.amount:null}));
 if(raw.categories){for(const type of ['expense','income'])for(const label of raw.categories[type]||[]){const groupName=guessGroup(type,label),subName=guessSub(type,label);let g=v.categoryTree[type].find(x=>x.name===groupName);if(!g){g={id:uid(),name:groupName,active:true,subs:[]};v.categoryTree[type].push(g)}if(!g.subs.some(x=>x.name===subName))g.subs.push({id:uid(),name:subName,active:true})}}
 for(const r of v.rows){if(r.type==='transfer'||(r.type==='income'&&r.analysisKind==='refund'))continue;let g=v.categoryTree[r.type].find(x=>x.name===r.group);if(!g){g={id:uid(),name:r.group||'其他',active:true,subs:[]};v.categoryTree[r.type].push(g)}if(!g.subs.some(x=>x.name===r.sub))g.subs.push({id:uid(),name:r.sub||'其他',active:true})}
@@ -299,6 +314,19 @@ function computedBalance(a){
    return Number(anchor.actualTotal)+data.rows.reduce((n,r)=>n+(r.date>anchor.date?accountDelta(a,r):0),0);
  }
  return Number(a.opening||0)+data.rows.reduce((n,r)=>n+accountDelta(a,r),0)
+}
+function renderHomeBalance(){
+ const totalEl=$('homeTotal'),spendEl=$('homeSpendable');
+ if(!storageOk||document.body.classList.contains('data-loading')||window.ledgerDataReady===false){
+   totalEl.textContent=spendEl.textContent=storageOk?'讀取中…':'資料異常';return;
+ }
+ const assets=data.accounts.filter(a=>a.kind!=='credit'&&!isCompanyAccount(a));
+ if(!assets.length){totalEl.textContent=spendEl.textContent='待設定';return;}
+ const total=assets.reduce((sum,a)=>sum+computedBalance(a),0);
+ const reserve=Number(data.analyticsSettings?.spendReserve||0);
+ const held=Number.isSafeInteger(reserve)&&reserve>=0?reserve:0;
+ totalEl.textContent=fmt(total);
+ spendEl.textContent=fmt(Math.max(0,total-held));
 }
 function totals(){if(window.ledgerDataReady===false||!storageOk){for(const id of ['income','expense','net','available'])$(id).textContent=storageOk?'讀取中…':'資料異常';return}
 if(!data.rows.length&&!data.accounts.length){for(const id of ['income','expense','net','available'])$(id).textContent='尚無資料';return}
@@ -366,7 +394,7 @@ for(const id of ['search','filterType','filterAccount','filterMonth'])$(id).addE
 $('clearFilters').onclick=()=>{$('search').value='';$('filterType').value='all';$('filterAccount').value='all';$('filterMonth').value='';trash=false;renderHistory()};
 function renderAccountOptions(){const val=$('filterAccount').value;options($('filterAccount'),[['all','所有帳戶'],...data.accounts.map(a=>[a.id,a.name])],val)}
 function isCompanyAccount(a){return a?.id==='xmw3tg27r4vlk83of'}
-function renderAccounts(){const personal=data.accounts.filter(a=>a.kind!=='credit'&&!isCompanyAccount(a));$('personalBalanceTotal').textContent=window.ledgerDataReady===false||!storageOk?'讀取中…':personal.length?fmt(personal.reduce((sum,a)=>sum+computedBalance(a),0)):'待設定';const t=$('accountCards');t.replaceChildren();if(!data.accounts.length){const p=document.createElement('p');p.className='hint';p.textContent='還沒有帳戶。請先建立現金或銀行帳戶，並填入真實期初餘額。';t.append(p)}data.accounts.forEach(a=>{const d=document.createElement('div');d.className='account-item';const left=document.createElement('div'),right=document.createElement('div');const name=document.createElement('strong');name.textContent=a.name;const desc=document.createElement('small');desc.textContent=isCompanyAccount(a)?'公司帳戶 · 以腎虧 V.3 同步資料為準':a.kind==='credit'?'信用卡 · 數字為應付餘額':'個人資產帳戶';left.append(name,desc);const bal=document.createElement('b');bal.textContent=isCompanyAccount(a)?(window.ledgerCompanySnapshot?fmt(window.ledgerCompanySnapshot.bank_estimate):'同步資料讀取中…'):fmt(computedBalance(a));right.append(bal);if(isCompanyAccount(a)){const syncInfo=document.createElement('small');syncInfo.textContent=window.ledgerCompanySnapshot?'V.3 帳面推算 · '+new Date(window.ledgerCompanySnapshot.synced_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'請登入雲端讀取公司帳戶';right.append(syncInfo);d.append(left,right);t.append(d);return}const b=btn('調整期初餘額',()=>{const value=prompt('設定「'+a.name+'」的期初'+(a.kind==='credit'?'應付金額':'餘額')+'（不是本月收入）',String(a.opening));if(value===null)return;const n=Number(value);if(!Number.isSafeInteger(n)||(a.kind==='credit'&&n<0))return alert('請輸入有效整數');const next=clone(data),target=next.accounts.find(x=>x.id===a.id),prev=target.opening;target.opening=n;next.audit.push({at:new Date().toISOString(),action:'opening',id:a.id,before:prev,after:n});apply(next,'已更新期初餘額')});right.append(document.createElement('div'));right.lastChild.append(b);d.append(left,right);t.append(d)})}
+function renderAccounts(){const input=$('spendReserveInput');if(document.activeElement!==input){input.value=String(Number(data.analyticsSettings?.spendReserve||0))}const personal=data.accounts.filter(a=>a.kind!=='credit'&&!isCompanyAccount(a));$('personalBalanceTotal').textContent=window.ledgerDataReady===false||!storageOk?'讀取中…':personal.length?fmt(personal.reduce((sum,a)=>sum+computedBalance(a),0)):'待設定';const t=$('accountCards');t.replaceChildren();if(!data.accounts.length){const p=document.createElement('p');p.className='hint';p.textContent='還沒有帳戶。請先建立現金或銀行帳戶，並填入真實期初餘額。';t.append(p)}data.accounts.forEach(a=>{const d=document.createElement('div');d.className='account-item';const left=document.createElement('div'),right=document.createElement('div');const name=document.createElement('strong');name.textContent=a.name;const desc=document.createElement('small');desc.textContent=isCompanyAccount(a)?'公司帳戶 · 以腎虧 V.3 同步資料為準':a.kind==='credit'?'信用卡 · 數字為應付餘額':'個人資產帳戶';left.append(name,desc);const bal=document.createElement('b');bal.textContent=isCompanyAccount(a)?(window.ledgerCompanySnapshot?fmt(window.ledgerCompanySnapshot.bank_estimate):'同步資料讀取中…'):fmt(computedBalance(a));right.append(bal);if(isCompanyAccount(a)){const syncInfo=document.createElement('small');syncInfo.textContent=window.ledgerCompanySnapshot?'V.3 帳面推算 · '+new Date(window.ledgerCompanySnapshot.synced_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'請登入雲端讀取公司帳戶';right.append(syncInfo);d.append(left,right);t.append(d);return}const b=btn('調整期初餘額',()=>{const value=prompt('設定「'+a.name+'」的期初'+(a.kind==='credit'?'應付金額':'餘額')+'（不是本月收入）',String(a.opening));if(value===null)return;const n=Number(value);if(!Number.isSafeInteger(n)||(a.kind==='credit'&&n<0))return alert('請輸入有效整數');const next=clone(data),target=next.accounts.find(x=>x.id===a.id),prev=target.opening;target.opening=n;next.audit.push({at:new Date().toISOString(),action:'opening',id:a.id,before:prev,after:n});apply(next,'已更新期初餘額')});right.append(document.createElement('div'));right.lastChild.append(b);d.append(left,right);t.append(d)})}
 window.ledgerRefreshCompanyAccount=()=>renderAccounts();
 $('accountForm').onsubmit=e=>{e.preventDefault();const name=$('accountName').value.trim(),kind=$('accountKind').value,opening=Number($('opening').value);if(!name||!Number.isSafeInteger(opening)||(kind==='credit'&&opening<0))return alert('請填寫有效的帳戶名稱與期初金額');if(data.accounts.some(a=>a.name===name))return alert('帳戶名稱已存在');const next=clone(data);next.accounts.push({id:uid(),name,kind,opening,createdAt:new Date().toISOString()});if(apply(next,'帳戶已建立；期初金額不會列入收入'))$('accountForm').reset()};
 function renderQuick(){const q=$('quickButtons'),m=$('quickManager');q.replaceChildren();m.replaceChildren();data.quick.forEach(item=>{const b=document.createElement('button');b.type='button';const icon=document.createElement('span');icon.textContent=item.icon||'·';const label=document.createElement('span');label.textContent=item.name;b.append(icon,label);b.onclick=()=>{const pendingAmount=$('amount').value;resetEntry();options($('group'),groups('expense').map(x=>[x.name,x.name]),item.group);options($('subcategory'),(chosenGroup('expense',item.group)?.subs||[]).map(x=>[x.name,x.name]),item.sub);$('amount').value=item.amount||pendingAmount||'';$('note').value=item.name;$('amount').focus({preventScroll:true})};q.append(b);
@@ -396,11 +424,20 @@ function renderUnassigned(){
  el.classList.toggle('hidden',!rows.length);
  el.textContent=rows.length?'⚠ '+rows.length+' 筆收入或支出尚未指定有效帳戶。這些交易已計入收支，但沒有反映到任何帳戶餘額。請到「交易」頁修改。':'';
 }
-function renderAll(){totals();renderAccountOptions();fillAccounts();renderAccounts();renderQuick();categoryUI();quickSelects();renderHistory();renderUnassigned();window.renderLedgerAnalytics?.()}
+function renderAll(){totals();renderHomeBalance();renderAccountOptions();fillAccounts();renderAccounts();renderQuick();categoryUI();quickSelects();renderHistory();renderUnassigned();window.renderLedgerAnalytics?.()}
 window.ledgerSetDataReady=function(isReady){window.ledgerDataReady=Boolean(isReady)&&storageOk;document.body.classList.toggle('data-loading',!window.ledgerDataReady);renderAll()};
 window.ledgerAnalyticsGetData=()=>({ready:window.ledgerDataReady&&storageOk,ledger:data});
 window.ledgerAnalyticsEditRow=id=>editRow(id);
 window.ledgerAnalyticsSaveSettings=patch=>{if(!window.ledgerDataReady||!storageOk)return false;const next=clone(data);next.analyticsSettings={...(next.analyticsSettings||{}),...patch};return apply(next,'財務設定已儲存並更新分析報表')};
+$('spendReserveForm').onsubmit=e=>{
+ e.preventDefault();
+ if(window.ledgerDataReady!==true||!storageOk)return alert('帳本尚未同步完成，暫時不能調整。');
+ const v=Number($('spendReserveInput').value);
+ if(!Number.isSafeInteger(v)||v<0)return alert('請輸入 0 或正整數');
+ const next=clone(data);
+ next.analyticsSettings={...(next.analyticsSettings||{}),spendReserve:v};
+ if(apply(next,'預留金額已儲存；不影響交易紀錄與本月收支'))$('spendReserveInput').value=String(v);
+};
 window.ledgerHasUnsavedForm=function(){return editing!==null||Boolean($('amount').value)||Boolean($('note').value.trim())};
 resetEntry();renderAll();if(!storageOk)notify('舊資料讀取異常，請勿覆蓋之前的備份。');
 </script><script defer src="./analytics-core.js?v=073"></script><script defer src="./analytics-ui.js?v=074"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script defer src="./cloud-v06.js?v=078"></script><script defer src="./auth-resend-v062.js"></script></body></html>
