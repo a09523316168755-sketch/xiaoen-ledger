@@ -94,9 +94,9 @@ function incomeExpenseChart(income,expenses){
  }
  const indexes=[0,Math.floor((labels.length-1)/2),labels.length-1];const seen=new Set();
  for(const i of indexes){if(seen.has(i))continue;seen.add(i);const t=svg('text',{x:x(i),y:211,'text-anchor':i===0?'start':i===labels.length-1?'end':'middle',fill:'#b0b6c7','font-size':11});t.textContent=labels[i].slice(5);view.append(t)}
- const disclosure=el('details','anal-chart-values');disclosure.append(el('summary','','查看各日期／月份收入、支出與結餘'));
+ const disclosure=el('details','anal-chart-values');disclosure.append(el('summary','','查看各日期／月份收入、支出與收支淨額'));
  const rows=el('div','anal-chart-value-list');
- labels.forEach((date,i)=>{const row=el('div','anal-chart-value-row');row.style.flexWrap='wrap';append(row,el('span','',date),el('strong','', '收入 '+fmt(income[i].value)+' · 支出 '+fmt(expenses[i].value)+' · 結餘 '+fmt(income[i].value-expenses[i].value)));rows.append(row)});
+ labels.forEach((date,i)=>{const row=el('div','anal-chart-value-row');row.style.flexWrap='wrap';append(row,el('span','',date),el('strong','', '收入 '+fmt(income[i].value)+' · 支出 '+fmt(expenses[i].value)+' · 淨額 '+fmt(income[i].value-expenses[i].value)));rows.append(row)});
  disclosure.append(rows);box.append(disclosure);return box;
 }
 function donut(rows,clicker){
@@ -139,7 +139,7 @@ function drawOverview(a){
  root.append(metrics([
  ['總收入',fmt(s.income),displayChange(cr.income),'anal-income'],
  ['總支出',fmt(s.expense),displayChange(cr.expense),'anal-expense'],
- ['收支結餘',fmt(s.net),displayChange(cr.net),s.net>=0?'anal-income':'anal-expense'],
+ ['本期收支淨額',fmt(s.net),displayChange(cr.net),s.net>=0?'anal-income':'anal-expense'],
  ['儲蓄率',pct(s.savingsRate),'收入為 0 時不適用'],
  ['平均每日淨支出',fmt(s.averageDailyExpense),'按選定期間 '+a.period.days+' 天平均'],
  ['最大單筆支出',s.largest?fmt(s.largest.amount):'資料不足',s.largest?s.largest.date:'無支出紀錄'],
@@ -245,7 +245,7 @@ function drawProjects(a){
 function drawHealth(a){
  const h=a.health,s=a.stats;
  root.append(metrics([
- ['收支結餘率',pct(h.balanceRate),'收入為零時不適用'],
+ ['收支淨額率',pct(h.balanceRate),'收入為零時不適用'],
  ['固定支出／收入',pct(h.fixedRatio),h.unclassifiedExpense?'尚有未標記的支出':'需有固定／變動分類'],
  ['預算使用率',pct(h.budgetUsage),h.budget!==null?'期間配額 '+fmt(h.budget):'先設定每月預算'],
  ['預備金可支應月數',h.emergencyMonths!==null?h.emergencyMonths.toFixed(1)+' 個月':'待設定','以手動輸入的預備金 ÷ 每月必要支出'],
@@ -268,7 +268,7 @@ function drawHealth(a){
  b.append(form,save,tip('預算依選定期間所涵蓋的曆日按月度天數比例分配；必要支出與預備金為手動確認值，不代表銀行查證。'));root.append(b);
  const months=new Map();
  for(const e of a.stats.events){const k=e.date.slice(0,7);months.set(k,(months.get(k)||0)+e.income-e.expense)}
- const trend=block('逐月收支結餘趨勢','依期間實際發生交易歸集');
+ const trend=block('逐月收支淨額趨勢','依期間實際發生交易歸集');
  trend.append(lineChart([...months].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,value])=>({date,value})),'#85d9b1'));
  root.append(trend);
  const d=block('財務健康判讀口徑');
