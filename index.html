@@ -143,7 +143,7 @@ footer{font-size:11px;color:#697287;text-align:center;margin-top:24px}
 .anal-chart-value-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(210,210,245,.06);padding:6px 3px;font-size:11px}
 .anal-chart-value-row strong{font-variant-numeric:tabular-nums;font-weight:600;color:#e8e8f1}
 .record-details{margin-top:6px;color:#999eb2;font-size:12px;max-width:100%;overflow-wrap:anywhere}.record-details summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px}.record-details summary::before{content:'⌄';font-size:13px}.record-details[open] summary::before{content:'⌃'}.record-full-note{margin-top:6px;line-height:1.6;white-space:pre-wrap;color:#c4c7d5;max-width:100%;overflow-wrap:anywhere}.record strong{overflow-wrap:anywhere}
-/* V0.7.8 — quick-entry-first. These changes are visual only; ledger calculations and sync are unchanged. */
+/* V0.8.0 — quick-entry-first. These changes are visual only; ledger calculations and sync are unchanged. */
 #entryView{max-width:760px;margin:0 auto}
 #entryView .quick-heading{margin:14px 0 8px}
 #entryView .quick-heading h3{font-size:13px;color:#b8bfd1;margin:0}
@@ -160,7 +160,7 @@ footer{font-size:11px;color:#697287;text-align:center;margin-top:24px}
 .on-entry .floating-entry{display:none}
 @media(max-width:540px){.nav{grid-template-columns:repeat(4,minmax(0,1fr))}#entryView .quick{grid-template-columns:repeat(4,minmax(0,1fr))}#entryView .quick button{min-height:58px;font-size:11px}#entryView .amount-only input{height:76px;font-size:38px}}
 </style></head><body class="data-loading on-entry"><main>
-<header><div><small>PERSONAL FINANCE · V0.7.9</small><h1>Xiaoen Ledger</h1></div><div class="header-actions"><button type="button" id="settingsShortcut" class="alt sm" aria-label="開啟設定">設定</button><button type="button" id="cloudToggle" class="alt cloud-toggle" aria-expanded="false" aria-controls="cloudPanel"><span aria-hidden="true">☁</span> <span id="cloudBadge">未登入</span></button></div></header>
+<header><div><small>PERSONAL FINANCE · V0.8.0</small><h1>Xiaoen Ledger</h1></div><div class="header-actions"><button type="button" id="settingsShortcut" class="alt sm" aria-label="開啟設定">設定</button><button type="button" id="cloudToggle" class="alt cloud-toggle" aria-expanded="false" aria-controls="cloudPanel"><span aria-hidden="true">☁</span> <span id="cloudBadge">未登入</span></button></div></header>
 <div id="ledgerStatusBar" class="ledger-status" data-mode="loading" role="status" aria-live="polite">正在確認帳本來源與同步狀態…</div><nav class="nav" aria-label="主選單"><button class="active" data-view="entryView">記帳</button><button data-view="history">明細</button><button data-view="analysis">分析</button><button data-view="accounts">資產</button></nav>
 <div id="cloudView" class="view hidden"><section id="cloudPanel" class="panel cloud-panel hidden"><div class="summary"><h2>私人雲端同步</h2><button type="button" class="alt sm" id="cloudClose">收起 ×</button></div><p id="cloudStatus" class="cloud-panel-status" role="status" aria-live="polite">正在初始化…</p><div class="cloud-login" id="cloudAuthForm"><label>電子郵件<input type="email" id="cloudEmail" autocomplete="email" placeholder="Email"></label><label>密碼<input type="password" id="cloudPassword" autocomplete="current-password" placeholder="至少 8 字元"></label><button id="cloudSignIn" type="button">登入</button><button id="cloudSignUp" type="button" class="alt">註冊</button><button id="cloudResend" type="button" class="alt">重寄驗證信</button><button id="cloudForgot" type="button" class="alt">忘記密碼？</button></div><div id="cloudRecoveryPanel" class="cloud-recovery hidden">
   <h2>設定新密碼</h2>
@@ -237,6 +237,7 @@ if(raw.categoryTree&&raw.categoryTree.expense&&raw.categoryTree.income)v.categor
 const telecomGroup=v.categoryTree.expense.find(g=>g.name==='居家');
 if(telecomGroup&&!telecomGroup.subs.some(sub=>sub.name==='電信費'))telecomGroup.subs.push({id:'expense-home-telecom-20261111',name:'電信費',active:true});
 if(Array.isArray(raw.accounts))v.accounts=raw.accounts;
+if(raw.latestReconciliation&&typeof raw.latestReconciliation==='object')v.latestReconciliation=raw.latestReconciliation;
 if(Array.isArray(raw.audit))v.audit=raw.audit;
 if(raw.analyticsSettings&&typeof raw.analyticsSettings==='object'){for(const key of ['monthlyBudget','monthlyEssentials','emergencyFund']){const val=raw.analyticsSettings[key];v.analyticsSettings[key]=val===null||val===undefined?null:Number.isSafeInteger(Number(val))&&Number(val)>=0?Number(val):null}}
 if(Array.isArray(raw.quick)&&raw.quick.length)v.quick=raw.quick.map(q=>({id:String(q.id||uid()),name:String(q.name||'快捷'),icon:q.icon||q.emoji||'·',group:q.group||guessGroup('expense',q.category),sub:q.sub||guessSub('expense',q.category),amount:Number.isSafeInteger(q.amount)&&q.amount>0?q.amount:null}));
@@ -291,7 +292,14 @@ $('account').addEventListener('change',()=>{if($('account').value)localStorage.s
 function account(id){return data.accounts.find(a=>a.id===id)}
 function accountDelta(a,r){if(!a||r.deletedAt)return 0;const asOf=window.LedgerAnalyticsCore?.todayTaipei()||today();if(r.date>asOf)return 0;const credit=a.kind==='credit';if(r.settledDate&&r.settledDate>asOf&&(r.type==='transfer'||!credit||r.type==='income'))return 0;if(r.type==='expense'&&r.accountId===a.id)return credit?r.amount:-r.amount;if(r.type==='income'&&r.accountId===a.id)return credit?-r.amount:r.amount;if(r.type==='transfer'){if(r.accountId===a.id)return -r.amount;if(r.toAccountId===a.id)return credit?-r.amount:r.amount}return 0}
 function balance(a){return Number(a.opening)||0+0}
-function computedBalance(a){return Number(a.opening||0)+data.rows.reduce((n,r)=>n+accountDelta(a,r),0)}
+function computedBalance(a){
+ const anchor=data.latestReconciliation;
+ // The verified personal amount already includes all transactions up to the reconciliation date.
+ if(a?.kind!=='credit'&&anchor&&a.id===anchor.personalAccount&&/^20\d\d-\d\d-\d\d$/.test(String(anchor.date||''))&&Number.isSafeInteger(Number(anchor.actualTotal))){
+   return Number(anchor.actualTotal)+data.rows.reduce((n,r)=>n+(r.date>anchor.date?accountDelta(a,r):0),0);
+ }
+ return Number(a.opening||0)+data.rows.reduce((n,r)=>n+accountDelta(a,r),0)
+}
 function totals(){if(window.ledgerDataReady===false||!storageOk){for(const id of ['income','expense','net','available'])$(id).textContent=storageOk?'讀取中…':'資料異常';return}
 if(!data.rows.length&&!data.accounts.length){for(const id of ['income','expense','net','available'])$(id).textContent='尚無資料';return}
 let inc=0,exp=0;
@@ -395,4 +403,4 @@ window.ledgerAnalyticsEditRow=id=>editRow(id);
 window.ledgerAnalyticsSaveSettings=patch=>{if(!window.ledgerDataReady||!storageOk)return false;const next=clone(data);next.analyticsSettings={...(next.analyticsSettings||{}),...patch};return apply(next,'財務設定已儲存並更新分析報表')};
 window.ledgerHasUnsavedForm=function(){return editing!==null||Boolean($('amount').value)||Boolean($('note').value.trim())};
 resetEntry();renderAll();if(!storageOk)notify('舊資料讀取異常，請勿覆蓋之前的備份。');
-</script><script defer src="./analytics-core.js?v=072"></script><script defer src="./analytics-ui.js?v=074"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script defer src="./cloud-v06.js?v=078"></script><script defer src="./auth-resend-v062.js"></script></body></html>
+</script><script defer src="./analytics-core.js?v=073"></script><script defer src="./analytics-ui.js?v=074"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script><script defer src="./cloud-v06.js?v=078"></script><script defer src="./auth-resend-v062.js"></script></body></html>
